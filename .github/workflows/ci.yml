@@ -2,7 +2,7 @@ name: Engine CI
 
 on:
   push:
-    branches: [main, "feat/**"]
+    branches: [main, "feat/**", "fix/**"]
   pull_request:
     branches: [main]
 
@@ -12,8 +12,10 @@ jobs:
     container:
       image: barichello/godot-ci:4.4.1
     steps:
-      - name: Checkout
+      - name: Checkout repository branch (avoid SHA-format fetch issue)
         uses: actions/checkout@v4
+        with:
+          ref: ${{ github.head_ref || github.ref_name }}
       - name: Import project and validate scripts
         run: godot --headless --editor --path . --quit
       - name: Headless startup smoke test
